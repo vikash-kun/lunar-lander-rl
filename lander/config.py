@@ -1,0 +1,6 @@
+"""Settings shared by every script. Change things here, not in other files."""
+
+ENV_ID = "LunarLander-v3"          # which game to load
+MODEL_PATH = "models/ppo_lander"   # where the trained model is saved
+VIDEO_FOLDER = "videos"            # where recorded clips go
+TOTAL_TIMESTEPS = 20_000           # how many frames to train for
