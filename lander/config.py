@@ -8,9 +8,3 @@ TOTAL_TIMESTEPS = 1_000_000           # how many frames to train for
 # Reward experiments
 STEP_PENALTY = 0.05                # points taken away every frame
 
-MODEL_FOLDER = "models"            # every trained model is saved here
-
-
-def model_path(reward_mode):
-    """Where the model trained with this reward mode is saved."""
-    return f"{MODEL_FOLDER}/ppo_{reward_mode}"

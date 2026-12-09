@@ -1,27 +1,33 @@
-"""Watch the trained agent fly the rocket in a window."""
+"""Watch a trained agent fly the rocket in a window."""
 
-import gymnasium as gym
+import argparse
+
 from stable_baselines3 import PPO
 
 from lander import config
+from lander.envs import REWARD_MODES, make_env
 
 TOTAL_FRAMES = 2000
 
 
 def main():
-    # render_mode="human" opens a window so we can watch
-    env = gym.make(config.ENV_ID, render_mode="human")
-    model = PPO.load(config.MODEL_PATH)
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--reward",
+        default="default",
+        choices=REWARD_MODES,
+        help="which trained model to watch",
+    )
+    args = parser.parse_args()
+
+    env = make_env("default", render_mode="human")
+    model = PPO.load(config.model_path(args.reward))
     observation, info = env.reset()
 
     for frame in range(TOTAL_FRAMES):
-        # Ask the trained agent what to do. deterministic=True means it
-        # always picks its best action instead of sometimes exploring
         action, _ = model.predict(observation, deterministic=True)
-
         observation, reward, terminated, truncated, info = env.step(action)
 
-        # Start a new attempt when this one ends
         episode_over = terminated or truncated
         if episode_over:
             observation, info = env.reset()
