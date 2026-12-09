@@ -9,6 +9,7 @@ from lander import config, wrappers
 REWARD_WRAPPERS = {
     "default": None,
     "step_penalty": wrappers.StepPenaltyWrapper,
+    "hover_bonus": wrappers.HoverBonusWrapper,
 }
 
 REWARD_MODES = list(REWARD_WRAPPERS)
