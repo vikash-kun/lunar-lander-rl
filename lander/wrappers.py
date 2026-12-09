@@ -39,3 +39,27 @@ class HoverBonusWrapper(gym.Wrapper):
         observation, reward, terminated, truncated, info = self.env.step(action)
         reward = reward - config.STEP_PENALTY
         return observation, reward, terminated, truncated, info
+class ImprovementBonusWrapper(gym.Wrapper):
+    """Pay for getting better, not for staying somewhere nice.
+
+    The rocket gets +1 when it becomes upright and slow, and -1 when it
+    loses that. Staying in the same state earns nothing, so hovering does
+    not pay. A small fee on every frame also makes waiting cost something.
+    """
+
+    def reset(self, **kwargs):
+        observation, info = self.env.reset(**kwargs)
+        self.was_nice = is_upright_and_slow(observation)
+        return observation, info
+
+    def step(self, action):
+        observation, reward, terminated, truncated, info = self.env.step(action)
+
+        is_nice = is_upright_and_slow(observation)
+        change = float(is_nice) - float(self.was_nice)   # +1, 0 or -1
+        self.was_nice = is_nice
+
+        reward = reward + config.IMPROVEMENT_BONUS * change
+        reward = reward - config.STEP_PENALTY            # the fee for every frame
+
+        return observation, reward, terminated, truncated, info    

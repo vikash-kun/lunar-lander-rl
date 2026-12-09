@@ -10,6 +10,7 @@ REWARD_WRAPPERS = {
     "default": None,
     "step_penalty": wrappers.StepPenaltyWrapper,
     "hover_bonus": wrappers.HoverBonusWrapper,
+    "fixed": wrappers.ImprovementBonusWrapper,
 }
 
 REWARD_MODES = list(REWARD_WRAPPERS)
