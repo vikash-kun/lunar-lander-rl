@@ -1,29 +1,34 @@
-"""Train a PPO agent to land the rocket, then save it."""
+"""Train a PPO agent with a chosen reward mode, then save it."""
 
+import argparse
 import os
 
-import gymnasium as gym
 from stable_baselines3 import PPO
 
 from lander import config
+from lander.envs import REWARD_MODES, make_env
 
 
 def main():
-    # Make sure the folder for the saved model exists
-    os.makedirs("models", exist_ok=True)
+    # Lets us choose the reward mode when we run the script
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--reward",
+        default="default",
+        choices=REWARD_MODES,
+        help="which reward rules to train with",
+    )
+    args = parser.parse_args()
 
-    # Load the game
-    env = gym.make(config.ENV_ID)
+    os.makedirs(config.MODEL_FOLDER, exist_ok=True)
 
-    # Create the agent. "MlpPolicy" is the standard small neural network
+    env = make_env(args.reward)
     model = PPO("MlpPolicy", env, verbose=1)
-
-    # Train: the agent plays, gets scored, and adjusts its weights
     model.learn(total_timesteps=config.TOTAL_TIMESTEPS)
 
-    # Save the trained agent to a file
-    model.save(config.MODEL_PATH)
-    print("Saved model to", config.MODEL_PATH)
+    path = config.model_path(args.reward)
+    model.save(path)
+    print("Saved model to", path)
 
 
 if __name__ == "__main__":
