@@ -11,4 +11,3 @@ Average score over 10 attempts, tested on the plain game with no custom reward.
 | default      | (your number) | built-in reward                |
 | step_penalty | (your number) | small cost for every frame     |
 | hover_bonus  | (your number) | +1 per frame when upright and slow, rocket hovers |
-| fixed        | (your number) | pays for improvement, plus a fee per frame |
