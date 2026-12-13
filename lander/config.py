@@ -2,13 +2,26 @@
 
 ENV_ID = "LunarLander-v3"          # which game to load
 MODEL_FOLDER = "models"            # every trained model is saved here
+LOG_FOLDER = "logs"                # training numbers are saved here
 VIDEO_FOLDER = "videos"            # where recorded clips go
 TOTAL_TIMESTEPS = 1_000_000        # how many frames to train for
 
 
-def model_path(reward_mode):
-    """Where the model trained with this reward mode is saved."""
-    return f"{MODEL_FOLDER}/ppo_{reward_mode}"
+def run_name(reward_mode, seed=None):
+    """A short name for one training run, like 'hover_bonus_seed1'."""
+    if seed is None:
+        return reward_mode
+    return f"{reward_mode}_seed{seed}"
+
+
+def model_path(reward_mode, seed=None):
+    """Where the model for this run is saved."""
+    return f"{MODEL_FOLDER}/ppo_{run_name(reward_mode, seed)}"
+
+
+def log_folder(reward_mode, seed=None):
+    """Where the training numbers for this run are saved."""
+    return f"{LOG_FOLDER}/{run_name(reward_mode, seed)}"
 
 
 # Reward experiments
