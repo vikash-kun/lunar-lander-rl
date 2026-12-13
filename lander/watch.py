@@ -1,27 +1,19 @@
 """Watch a trained agent fly the rocket in a window."""
 
-import argparse
-
 from stable_baselines3 import PPO
 
 from lander import config
-from lander.envs import REWARD_MODES, make_env
+from lander.cli import parse_args
+from lander.envs import make_env
 
 TOTAL_FRAMES = 2000
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--reward",
-        default="default",
-        choices=REWARD_MODES,
-        help="which trained model to watch",
-    )
-    args = parser.parse_args()
+    args = parse_args("Watch a trained model fly.")
 
     env = make_env("default", render_mode="human")
-    model = PPO.load(config.model_path(args.reward))
+    model = PPO.load(config.model_path(args.reward, args.seed))
     observation, info = env.reset()
 
     for frame in range(TOTAL_FRAMES):

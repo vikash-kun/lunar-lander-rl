@@ -1,12 +1,11 @@
 """Record video clips of a trained agent flying."""
 
-import argparse
-
 from gymnasium.wrappers import RecordVideo
 from stable_baselines3 import PPO
 
 from lander import config
-from lander.envs import REWARD_MODES, make_env
+from lander.cli import parse_args
+from lander.envs import make_env
 
 NUMBER_OF_CLIPS = 3
 
@@ -17,23 +16,16 @@ def record_every_episode(episode_number):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--reward",
-        default="default",
-        choices=REWARD_MODES,
-        help="which trained model to record",
-    )
-    args = parser.parse_args()
+    args = parse_args("Record video clips of a trained model.")
 
     env = make_env("default", render_mode="rgb_array")
     env = RecordVideo(
         env,
         video_folder=config.VIDEO_FOLDER,
-        name_prefix=args.reward,          # clips are named after the reward mode
+        name_prefix=config.run_name(args.reward, args.seed),
         episode_trigger=record_every_episode,
     )
-    model = PPO.load(config.model_path(args.reward))
+    model = PPO.load(config.model_path(args.reward, args.seed))
 
     for _ in range(NUMBER_OF_CLIPS):
         observation, info = env.reset()
